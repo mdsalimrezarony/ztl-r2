@@ -191,3 +191,13 @@ export function alerts(s: State, now: number): Alert[] {
   }
   return out.sort((a, b) => (a.level === b.level ? 0 : a.level === "high" ? -1 : 1));
 }
+/** A helper reaches out first. The person still has to ask before anything is booked. */
+export function offer(s0: State, now: number, desk: Desk, uid: string, what: Txt, why: string, stepKey: string): Result {
+  const u = s0.users.find((q) => q.id === uid), h = helperOf(s0, desk), target = `${uid}: ${what.en}`;
+  if (!u) return fail(s0, "This person is no longer here.", "এই ব্যক্তি আর নেই।");
+  if (s0.audit.some((a) => a.action === "Offered help" && a.target === target)) return fail(s0, "You already offered this. They have the notice.", "আগেই প্রস্তাব দিয়েছেন। খবর তাঁর কাছে আছে।");
+  let s = log(s0, now, { who: h.name, role: "helper", action: "Offered help", target, why, before: "none", after: "offered" });
+  s = tell(s, now, uid, x(`${h.name} offers help: ${what.en}. Open this to say yes.`, `${h.name} সাহায্যের প্রস্তাব দিয়েছেন: ${what.bn}। রাজি হলে খুলুন।`));
+  s = { ...s, notices: s.notices.map((n, i) => (i === 0 ? { ...n, href: `/app/ask?step=${stepKey}` } : n)) };
+  return { state: s, ok: true, msg: x("Offer sent. Nothing is booked until they say yes.", "প্রস্তাব পাঠানো হয়েছে। তিনি রাজি না হলে কিছু বুক হবে না।") };
+}

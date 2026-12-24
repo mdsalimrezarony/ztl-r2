@@ -2,6 +2,7 @@ import { answerCheck, frontDesk, maskIds, scamCheck } from "../src/lib/agents";
 import { forecast, nextStep, statusOf, unlocks } from "../src/lib/board";
 import * as E from "../src/lib/engine";
 import { KB } from "../src/lib/kb";
+import { matchJob } from "../src/lib/jobs";
 import { buildSeed } from "../src/lib/seed";
 const now = Date.UTC(2026, 11, 24, 6);
 let pass = 0; const bad: string[] = [];
@@ -51,4 +52,6 @@ t("corrupted storage recovers", E.load("{broken", now).repaired && E.load('{"v":
 t("invalid paper date and name are refused", !E.addPaper(s0, now, "x", "en", "").ok && !E.addPaper(s0, now, "Visa page", "en", "0020-01-01").ok && E.addPaper(s0, now, "Visa page", "en", "2027-05-01").ok);
 t("alerts name a reason", E.alerts(s0, now).length > 2 && E.alerts(s0, now).every((a) => a.reason.en) && E.alerts(s0, now)[0].level === "high");
 t("sharing change is saved and audited", (() => { const q = E.setShare(s0, now, "recruiter", "papers", true); return q.state.sharing["U-01"].recruiter.papers && q.state.audit[0].before === "hidden"; })());
+t("job match: same field with finished steps ranks first, hidden profiles left out", (() => { const m = matchJob(s0, "JOB-4"); const h = matchJob(E.setShare(s0, now, "recruiter", "work", false).state, "JOB-1"); return m[0].userId === "U-05" && !h.some((q) => q.userId === "U-01"); })());
+t("offer: notifies, logs, and cannot be sent twice", (() => { const w = { en: "Translate", bn: "অনুবাদ" }; const a = E.offer(s0, now, "nonprofit", "U-01", w, "test", "diploma"); return a.ok && a.state.notices[0].to === "U-01" && a.state.audit[0].action === "Offered help" && !E.offer(a.state, now, "nonprofit", "U-01", w, "test", "diploma").ok; })());
 console.log(`\n${pass} passed, ${bad.length} failed`); if (bad.length) { console.log(bad); process.exit(1); }

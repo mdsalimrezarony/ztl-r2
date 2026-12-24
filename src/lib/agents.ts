@@ -109,7 +109,7 @@ export function safeguard(i: Intake, ranked: Ranked[], c: Case | undefined, open
   if (i.domain && open.some((r) => r.domain === i.domain && r.stepKey === i.stepKey && ["submitted", "needs_info", "approved"].includes(r.status)))
     out.push({ level: "warn", code: "DUPLICATE", text: x("You already have an open request for this step.", "এই ধাপের জন্য আপনার একটি অনুরোধ ইতিমধ্যে চলছে।") });
   const top = kb(ranked[0]?.optionId);
-  if (top?.evening && open.filter((r) => r.status === "approved" && kb(r.optionId)?.evening).length > 0)
+  if (top?.evening && !top.online && open.filter((r) => r.status === "approved" && kb(r.optionId)?.evening).length > 0)
     out.push({ level: "warn", code: "TIME-CLASH", text: x("You already have an evening booking. Check that the two evenings do not clash.", "আপনার আগেই একটি সন্ধ্যার বুকিং আছে। সময় মিলে যাচ্ছে কি না দেখুন।") });
   if (top && i.budget !== null && ranked.every((r) => (kb(r.optionId)?.cost ?? 0) > i.budget!)) out.push({ level: "warn", code: "OVER-BUDGET", text: x("Everything we found costs more than you said you can pay.", "পাওয়া সব সেবাই আপনার বলা সাধ্যের বেশি।") });
   if (i.domain === "law") out.push({ level: "info", code: "NOT-LEGAL-ADVICE", ruleId: "R-03", text: x("This is not legal advice. Only a lawyer or accredited representative can give that.", "এটি আইনি পরামর্শ নয়। শুধু আইনজীবী বা স্বীকৃত প্রতিনিধি তা দিতে পারেন।") });

@@ -30,7 +30,7 @@ export function Ask() {
     if (st) { setStep(st.key); setArea(st.domain); setText(lang === "bn" ? `${st.title.bn}, সাহায্য চাই` : `I need help with this step: ${st.title.en}`); }
     else setText(q.get("try") ? EX[0][lang] : saved);
   }, [ready, s, lang]);
-  useEffect(() => { if (rec && shown < 4) { const h = setTimeout(() => setShown(shown + 1), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420); return () => clearTimeout(h); } if (rec && shown === 4) head.current?.focus({ preventScroll: false }); }, [rec, shown]);
+  useEffect(() => { if (rec && shown < 4) { const h = setTimeout(() => setShown(shown + 1), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420); return () => clearTimeout(h); } if (rec && shown === 4) { head.current?.focus({ preventScroll: true }); head.current?.scrollIntoView({ block: "start" }); } }, [rec, shown]);
   if (ready && !me(s)) return <NoProfile />;
   const type = (v: string) => { setText(v); setErr(null); try { sessionStorage.setItem("onward-ask", v); } catch { /* not saved */ } };
   const look = (d = area, tw = tweak, quick = false) => {
@@ -54,17 +54,18 @@ export function Ask() {
   return (<div className="grid gap-8 lg:grid-cols-[1fr_19rem]"><div className="min-w-0">
     <h1>{t("What do you need help with?", "কী বিষয়ে সাহায্য দরকার?")}</h1>
     <p className="mt-2 mb-5 max-w-prose">{t("Write it the way you would say it. English or Bangla, short is fine.", "যেভাবে বলেন সেভাবেই লিখুন। বাংলা বা ইংরেজি, ছোট হলেও চলবে।")}</p>
+    {done ? <div className="border-l-4 border-terminal bg-paper px-4 py-2.5"><p className="font-semibold">{text}</p><button type="button" className="min-h-11 cursor-pointer font-medium underline underline-offset-4" onClick={() => { setRec(null); setShown(0); }}>{t("Change my words", "কথা বদলান")}</button></div> : <>
     <Field label={t("In your own words", "নিজের ভাষায়")} error={err}>{(p) => <textarea {...p} rows={3} value={text} maxLength={2000} onChange={(e) => type(e.target.value)} placeholder={t("For example: I need a job", "যেমন: আমার চাকরি দরকার")} />}</Field>
     {text.length > MAX_TEXT * 0.8 && <p className="text-[0.95rem] text-mute">{text.length} / {MAX_TEXT}</p>}
     {!rec && <div className="mt-2 flex flex-wrap gap-2">{EX.map((e) => <button key={e.en} type="button" onClick={() => { type(e[lang]); setStep(undefined); setArea(undefined); }} className="min-h-11 cursor-pointer rounded-md border border-line bg-paper px-3 py-1.5 text-left text-[0.98rem] hover:border-terminal">{e[lang]}</button>)}</div>}
     <p className="mt-4 flex items-start gap-2 text-[0.98rem]"><Icon n="lock" className="mt-0.5 size-5" />{t("No person sees this until you press Send. You do not need to tell us your immigration status.", "পাঠানোর আগে কেউ এটি দেখবেন না। আপনার অভিবাসন অবস্থা জানাতে হবে না।")}</p>
-    <div className="mt-4 flex flex-wrap items-center gap-3"><Button kind={rec ? "plain" : "main"} onClick={() => look()} className="min-w-44 text-lg">{rec ? t("Look again", "আবার খুঁজুন") : t("Find my options", "আমার বিকল্প খুঁজুন")}</Button>{!rec && <SimTag />}</div>
+    <div className="mt-4 flex flex-wrap items-center gap-3"><Button kind={rec ? "plain" : "main"} onClick={() => look()} className="min-w-44 text-lg">{rec ? t("Look again", "আবার খুঁজুন") : t("Find my options", "আমার বিকল্প খুঁজুন")}</Button>{!rec && <SimTag />}</div></>}
 
-    {rec && <section aria-live="polite" className="on-dark mt-6 rounded-md bg-terminal px-5 py-3 text-white"><div className="flex flex-wrap items-center justify-between gap-2"><p className="sign text-lg font-bold">{done ? t("What we checked", "যা যাচাই করা হলো") : t("Checking", "যাচাই চলছে")}</p><SimTag /></div>
+    {rec && <section aria-live="polite" className="on-dark mt-5 rounded-md bg-terminal px-5 py-3 text-white"><div className="flex flex-wrap items-center justify-between gap-2"><p className="sign text-lg font-bold">{done ? t("What we checked", "যা যাচাই করা হলো") : t("Checking", "যাচাই চলছে")}</p><SimTag /></div>
       {done ? <details><summary className="flex min-h-11 cursor-pointer items-center underline underline-offset-4">{t("See the four steps", "চারটি ধাপ দেখুন")}</summary><Trace rec={rec} dark /></details> : <Trace rec={rec} shown={shown} dark />}</section>}
 
-    {done && <section className="mt-7 space-y-4">
-      <h2 ref={head} tabIndex={-1} className="outline-none">{urgent ? t("A person should help you with this", "এতে একজন মানুষের সাহায্য দরকার") : best ? t("Here is what fits", "যা আপনার সাথে মেলে") : t("We are not sure yet", "আমরা এখনও নিশ্চিত নই")}</h2>
+    {done && <section className="mt-6 space-y-4">
+      <h2 ref={head} tabIndex={-1} className="scroll-mt-20 outline-none!">{urgent ? t("A person should help you with this", "এতে একজন মানুষের সাহায্য দরকার") : best ? t("Here is what fits", "যা আপনার সাথে মেলে") : t("We are not sure yet", "আমরা এখনও নিশ্চিত নই")}</h2>
       {rec.flags.some((f) => f.level !== "info") && <Flags rec={{ ...rec, flags: rec.flags.filter((f) => f.level !== "info") }} />}
       {!rec.intake.domain && !urgent && <div className="flex flex-wrap gap-2">{(Object.keys(DOMAINS) as Domain[]).map((d) => <Button key={d} kind="plain" onClick={() => { setArea(d); look(d); }}><Icon n={d} />{t(DOMAINS[d])}</Button>)}</div>}
       {best && !urgent && <>
@@ -76,11 +77,12 @@ export function Ask() {
         {others.length > 0 && <div className="space-y-3"><p className="sign pt-1 text-lg font-bold">{t("Other options", "অন্য বিকল্প")}</p>{others.map((o) => <OptionPick key={o.optionId} r={o} on={pick === o.optionId} pick={() => setPick(o.optionId)} name="opt" />)}</div>}
         {rec.flags.some((f) => f.level === "info") && <Flags rec={{ ...rec, flags: rec.flags.filter((f) => f.level === "info") }} />}
       </>}
-      {(best || urgent) && <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t-2 border-line bg-day px-4 py-3 sm:mx-0 sm:px-0"><Button onClick={send} className="text-lg"><Icon n="arrow" />{urgent ? t("Send to a person now", "এখনই একজনকে পাঠান") : t("Send to a helper", "সহায়ককে পাঠান")}</Button><Button kind="plain" onClick={again}>{t("Start over", "নতুন করে শুরু")}</Button>{best && pick && <Say text={{ en: `${kb(pick)?.title.en}. ${kb(pick)?.summary.en}`, bn: `${kb(pick)?.title.bn}। ${kb(pick)?.summary.bn}` }} />}</div>}
+      {(best || urgent) && <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t-2 border-line bg-day px-4 py-3 sm:mx-0 sm:px-0"><Button onClick={send} className="text-lg"><Icon n="arrow" />{urgent ? t("Send to a person now", "এখনই একজনকে পাঠান") : t("Send to a helper", "সহায়ককে পাঠান")}</Button></div>}
+      {best && pick && !urgent && <div className="flex flex-wrap items-center gap-x-5"><button type="button" className="min-h-11 cursor-pointer font-medium underline underline-offset-4" onClick={again}>{t("Start over", "নতুন করে শুরু")}</button><Say text={{ en: `${kb(pick)?.title.en}. ${kb(pick)?.summary.en}`, bn: `${kb(pick)?.title.bn}। ${kb(pick)?.summary.bn}` }} /></div>}
       {rec.intake.domain && !urgent && <p className="text-[0.98rem] text-mute">{t(`Goes to: ${helperOf(s, DESK_OF[rec.intake.domain]).name}, ${DESKS[DESK_OF[rec.intake.domain]].en}.`, `যাবে: ${helperOf(s, DESK_OF[rec.intake.domain]).name}, ${DESKS[DESK_OF[rec.intake.domain]].bn}।`)}</p>}
     </section>}
   </div>
-  <aside className="space-y-4 self-start lg:sticky lg:top-20"><Note><p className="font-semibold">{t("How it works", "যেভাবে কাজ করে")}</p><ol className="mt-1 list-decimal pl-5"><li>{t("You say what you need.", "আপনি প্রয়োজন বলেন।")}</li><li>{t("Simulated AI finds and ranks options.", "সিমুলেটেড এআই বিকল্প সাজায়।")}</li><li>{t("You choose one.", "আপনি একটি বেছে নেন।")}</li><li>{t("A real helper approves it.", "একজন সহায়ক অনুমোদন করেন।")}</li></ol></Note>
+  <aside className="space-y-4 self-start lg:sticky lg:top-20"><Note><p className="font-semibold">{t("How it works", "যেভাবে কাজ করে")}</p><ol className="mt-1 list-decimal pl-5"><li>{t("You say what you need.", "আপনি প্রয়োজন বলেন।")}</li><li>{t("Simulated AI finds and ranks options.", "সিমুলেটেড এআই বিকল্প সাজায়।")}</li><li>{t("You choose one.", "আপনি একটি বেছে নেন।")}</li><li>{t("A person approves it.", "একজন মানুষ অনুমোদন করেন।")}</li></ol></Note>
     <p className="text-[0.98rem]"><Link href="/app/settings" className="font-medium underline underline-offset-4">{t("Choose what each helper can see", "কোন সহায়ক কী দেখবেন ঠিক করুন")}</Link></p></aside></div>);
 }
 function Chips({ label, items, on }: { label: string; items: [number, string][]; on: (v: number) => void }) {

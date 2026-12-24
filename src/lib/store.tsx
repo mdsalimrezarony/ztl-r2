@@ -4,6 +4,9 @@ import { load, type Result } from "./engine";
 import { buildSeed, SSR_NOW } from "./seed";
 import type { Lang, State, Txt } from "./types";
 
+const NAMES: [string, string][] = [["Nadia Rahman", "নাদিয়া রহমান"], ["Rafiq Hasan", "রফিক হাসান"], ["Lucia Morales", "লুসিয়া মোরালেস"], ["Abel Tadesse", "আবেল তাদেসে"], ["Olena Koval", "ওলেনা কোভাল"], ["Karim Noori", "করিম নূরী"], ["Grace Whitfield", "গ্রেস হুইটফিল্ড"], ["Samuel Ortega", "স্যামুয়েল ওর্তেগা"], ["Priya Sen", "প্রিয়া সেন"], ["Nadia", "নাদিয়া"]];
+/** Bangla screens show Bangla numerals and Bangla spellings of the demo names. IDs, prices and phone numbers stay as they are. */
+const bangla = (v: string) => NAMES.reduce((a, [e, b]) => a.split(e).join(b), v).replace(/(?<![\w$.\-/])\d+(?=টি|%| দিন| শব্দ| অক্ষর| ঘণ্টা| সেকেন্ড|-তে|তে| জন|\/১০০)/g, (n) => n.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]));
 const KEY = "onward-demo-v3";
 interface Toast { msg: Txt; ok: boolean; undo?: () => void; n: number }
 interface Ctx {
@@ -47,7 +50,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [commit]);
   const v = useMemo<Ctx>(() => ({
     s, now, ready, lang: s.lang, toast, closeToast: () => setToast(null), run,
-    t: (a, bn) => (typeof a === "string" ? (s.lang === "bn" && bn ? bn : a) : a[s.lang]),
+    t: (a, bn) => (typeof a === "string" ? (s.lang === "bn" && bn ? bangla(bn) : a) : s.lang === "bn" ? bangla(a.bn) : a.en),
     set: (f) => commit(f(ref.current)),
     reset: () => { const l = ref.current.lang; commit({ ...buildSeed(Date.now()), lang: l }); setToast({ ok: true, n: Date.now(), msg: { en: "Demo data is back to the start.", bn: "ডেমো তথ্য শুরুর অবস্থায় ফিরেছে।" } }); },
     date: (i) => new Date(i).toLocaleDateString(s.lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }),

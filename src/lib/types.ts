@@ -32,7 +32,7 @@ export interface HelpRequest {
   rec: Recommendation; status: RequestStatus; urgent: boolean; createdAt: string; updatedAt: string; helperNote?: string; changed?: boolean; question?: string; answer?: string;
 }
 export interface Approval { id: string; requestId: string; helperId: string; decision: "approved" | "changed" | "rejected" | "asked" | "undone"; note: string; at: string }
-export interface Notice { id: string; to: string; text: Txt; at: string; read: boolean; requestId?: string }
+export interface Notice { id: string; to: string; text: Txt; at: string; read: boolean; requestId?: string; href?: string }
 export interface Prefs { on: boolean; evening: boolean; online: boolean; free: boolean; ownLang: boolean; past: { optionId: string; result: "chosen" | "rejected"; at: string }[] }
 export interface AuditEvent { id: string; at: string; who: string; role: Role | "system"; action: string; target: string; why: string; before: string; after: string }
 export interface Paper { id: string; userId: string; title: Txt; original: Lang | "other"; expires?: string; translation: "not_needed" | "missing" | "draft" | "certified" }
