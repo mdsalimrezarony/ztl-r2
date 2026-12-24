@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* Onward design tokens: airport wayfinding. Sign yellow is used only for "do this next". */
+@theme {
+  --color-terminal: #0e3440;
+  --color-terminal-2: #17495a;
+  --color-sign: #ffc72c;
+  --color-day: #eff4f5;
+  --color-paper: #ffffff;
+  --color-ink: #10252c;
+  --color-mute: #4b626a;
+  --color-line: #c8d5d8;
+  --color-go: #14694a;
+  --color-go-soft: #dcefe6;
+  --color-stop: #a62b22;
+  --color-stop-soft: #f9e3e0;
+  --color-wait-soft: #fff1c9;
+  --font-sans: var(--font-hind), "Noto Sans Bengali", system-ui, sans-serif;
+  --font-sign: var(--font-anek), var(--font-hind), system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--color-day); color: var(--color-ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.55; }
+h1, h2, h3, .sign { font-family: var(--font-sign); line-height: 1.12; text-wrap: balance; }
+h1 { font-weight: 700; font-size: clamp(1.9rem, 5vw, 3rem); letter-spacing: -0.015em; }
+h2 { font-weight: 700; font-size: clamp(1.4rem, 3vw, 1.85rem); letter-spacing: -0.01em; }
+h3 { font-weight: 650; font-size: 1.2rem; }
+:lang(bn) h1, :lang(bn) h2, :lang(bn) h3, :lang(bn) .sign { line-height: 1.35; letter-spacing: 0; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid #0b6bcb; outline-offset: 2px; border-radius: 3px; }
+.on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-sign); }
+
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+
+/* A row turns over like a split-flap board, only when its status changes. */
+@keyframes flap { 0% { transform: rotateX(-90deg); opacity: .2 } 60% { transform: rotateX(18deg) } 100% { transform: rotateX(0); opacity: 1 } }
+.flap { animation: flap .55s ease-out both; transform-origin: top; }
+@keyframes rise { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
+.rise { animation: rise .3s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
