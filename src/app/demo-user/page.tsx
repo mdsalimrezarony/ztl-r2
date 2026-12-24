@@ -1,4 +1,5 @@
-export const metadata = { title: "Try it as Nadia" };
+import { DemoUser } from "@/components/Demo";
+export const metadata = { title: "Try as a newcomer" };
 export default function Page() {
-  return (<><h1>Try it as Nadia</h1><p className="mt-3 max-w-prose">Nadia is a fictional nurse who has just arrived.</p></>);
+  return <DemoUser />;
 }
