@@ -5,7 +5,7 @@ import { MyBoardPreview } from "./Board";
 import { RouteMap } from "./Home";
 import { btnClass } from "./ui";
 const L = ({ h, c }: { h: string; c: string }) => <Link href={h} className={btnClass("dark")}>{c}</Link>;
-const Sign = ({ children }: { children: React.ReactNode }) => <div className="grid items-center gap-10 md:grid-cols-[1fr_15rem]"><div>{children}</div><svg viewBox="0 0 100 100" aria-hidden="true" className="w-28 md:w-full"><rect width="100" height="100" rx="10" fill="#0e3440" /><path d="M22 78 72 28M34 26h40v40" fill="none" stroke="#ffc72c" strokeWidth="14" /></svg></div>;
+const Sign = ({ children }: { children: React.ReactNode }) => <div className="grid items-start gap-10 md:grid-cols-[1fr_15rem]"><div>{children}</div><svg viewBox="0 0 100 100" aria-hidden="true" className="w-28 md:w-full"><rect width="100" height="100" rx="10" fill="#0e3440" /><path d="M22 78 72 28M34 26h40v40" fill="none" stroke="#ffc72c" strokeWidth="14" /></svg></div>;
 const present: Slide[] = [
   { title: "Onward: the arrivals board for your new life", tone: "sign", body: <Sign><p className="max-w-2xl">One board for law, work, housing, English and papers. It shows the one step that opens the most others, and a real person approves it.</p></Sign> },
   { title: "Meet Nadia, a nurse with thirteen things to do", body: <div className="grid gap-8 lg:grid-cols-2"><p>Nadia is a fictional example. She is a nurse from Bangladesh, two months into a new country. She reads Bangla best and uses her phone for everything. Every office gives her a different list, and no one says which paper holds up the rest.</p><Rows rows={[["Goal", "Work as a nurse again"], ["Worry", "One wrong paper could end her right to work"], ["Needs", "The next step, in plain words"]]} /></div> },

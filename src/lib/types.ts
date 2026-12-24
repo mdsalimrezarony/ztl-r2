@@ -19,7 +19,7 @@ export type RequestStatus = "submitted" | "needs_info" | "approved" | "rejected"
 export interface Factor { label: Txt; points: number; max: number; note: Txt }
 export interface Ranked { optionId: string; score: number; factors: Factor[]; prefNote?: Txt }
 export type FlagLevel = "block" | "warn" | "info";
-export interface Flag { level: FlagLevel; code: string; text: Txt; ruleId?: string }
+export interface Flag { level: FlagLevel; code: string; text: Txt; ruleId?: string; firstStep?: string }
 export type Missing = "area" | "budget" | "when";
 export interface Intake {
   text: string; domain: Domain | null; others: Domain[]; hits: number; stepKey?: string; budget: number | null; withinDays: number | null;

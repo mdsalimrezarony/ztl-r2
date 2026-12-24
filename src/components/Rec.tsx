@@ -13,7 +13,7 @@ export function RuleLink({ id }: { id: string }) {
 export function Facts({ id }: { id: string }) {
   const { t } = useApp(); const k = kb(id); if (!k) return null;
   return (<ul className="flex flex-wrap gap-x-4 gap-y-0.5 text-[0.98rem]">
-    <li className="font-semibold">{k.cost ? `$${k.cost}` : t("Free", "বিনামূল্যে")}</li><li>{t(`Starts in ${k.waitDays} days`, `${k.waitDays} দিনে শুরু`)}</li>
+    <li className="font-semibold">{k.cost ? `$${k.cost}` : t("Free", "বিনামূল্যে")}</li><li>{k.waitDays === 1 ? t("Starts tomorrow", "আগামীকাল শুরু") : t(`Starts in ${k.waitDays} days`, `${k.waitDays} দিনে শুরু`)}</li>
     <li>{k.langs.includes("bn") ? t("Bangla and English", "বাংলা ও ইংরেজি") : t("English only", "শুধু ইংরেজি")}</li>
     {k.online && <li>{t("Online", "অনলাইন")}</li>}{k.evening && <li>{t("Evenings", "সন্ধ্যায়")}</li>}
   </ul>);
@@ -28,9 +28,9 @@ export function Why({ r }: { r: Ranked }) {
   </details>);
 }
 export function sure(c: number) { return c >= 75 ? { en: "Fairly sure", bn: "বেশ নিশ্চিত" } : c >= 50 ? { en: "Partly sure", bn: "কিছুটা নিশ্চিত" } : { en: "Not sure", bn: "নিশ্চিত নই" }; }
-export function Flags({ rec, helper = false }: { rec: Recommendation; helper?: boolean }) {
+export function Flags({ rec, helper = false, onFirst }: { rec: Recommendation; helper?: boolean; onFirst?: (key: string) => void }) {
   const { t } = useApp();
-  return <div className="space-y-2">{rec.flags.map((f) => <Note key={f.code} tone={f.level === "block" ? "stop" : f.level === "warn" ? "warn" : "info"}><p>{helper && f.level === "block" ? t("This person may be in danger. Read it now and call them. No service was suggested. If they are at risk right away, emergency services come first.", "এই ব্যক্তি বিপদে থাকতে পারেন। এখনই পড়ুন ও ফোন করুন। কোনো সেবা সাজেস্ট করা হয়নি। তাৎক্ষণিক ঝুঁকি থাকলে আগে জরুরি সেবা।") : t(f.text)}</p>{f.ruleId && f.level !== "block" && <p className="text-[0.95rem]"><RuleLink id={f.ruleId} /></p>}</Note>)}</div>;
+  return <div className="space-y-2">{rec.flags.map((f) => <Note key={f.code} tone={f.level === "block" ? "stop" : f.level === "warn" ? "warn" : "info"}><p>{helper && f.level === "block" ? t("This person may be in danger. Read it now and call them. No service was suggested. If they are at risk right away, emergency services come first.", "এই ব্যক্তি বিপদে থাকতে পারেন। এখনই পড়ুন ও ফোন করুন। কোনো সেবা সাজেস্ট করা হয়নি। তাৎক্ষণিক ঝুঁকি থাকলে আগে জরুরি সেবা।") : t(f.text)}</p>{f.ruleId && f.level !== "block" && <p className="text-[0.95rem]"><RuleLink id={f.ruleId} /></p>}{f.firstStep && onFirst && <button type="button" onClick={() => onFirst(f.firstStep!)} className="min-h-11 cursor-pointer font-semibold underline underline-offset-4">{t("Start with the first step instead", "বরং প্রথম ধাপ দিয়ে শুরু করুন")}</button>}</Note>)}</div>;
 }
 export function Trace({ rec, shown = 4, dark = false }: { rec: Recommendation; shown?: number; dark?: boolean }) {
   const { t } = useApp();

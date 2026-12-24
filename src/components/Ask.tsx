@@ -8,7 +8,7 @@ import { MAX_TEXT } from "@/lib/agents";
 import { kb } from "@/lib/kb";
 import { Button, Field, Icon, LinkButton, NoProfile, Note, Say, SimTag } from "./ui";
 import { Flags, OptionPick, sure, Trace } from "./Rec";
-import type { Domain, Recommendation, Txt } from "@/lib/types";
+import type { Domain, Flag, Recommendation, Txt } from "@/lib/types";
 
 const EX: Txt[] = [
   { en: "Translate my nursing diploma from Bangla within 7 days. I can pay $40.", bn: "আমার নার্সিং ডিপ্লোমা বাংলা থেকে অনুবাদ করতে চাই, ৭ দিনের মধ্যে। ৪০ ডলার দিতে পারব।" },
@@ -40,6 +40,8 @@ export function Ask() {
   const again = () => { setRec(null); setSent(null); setShown(0); setTweak({}); setArea(undefined); setStep(undefined); };
   const also = rec?.intake.urgent ? [] : rec?.intake.others ?? [];
   const nextNeed = (d: Domain) => { setSent(null); setStep(undefined); setArea(d); setTweak({}); const r = suggest(s, now, text, d); setRec(r); setPick(r.ranked[0]?.optionId ?? null); setShown(0); };
+  const top = (f: Flag) => f.level === "block" || ["NOT-SURE", "TOO-EARLY", "DUPLICATE"].includes(f.code);
+  const startWith = (key: string) => { const st = caseOf(s)?.steps.find((q) => q.key === key); if (!st) return; const w = t(`I need help with this step: ${st.title.en}`, `${st.title.bn}, সাহায্য চাই`); type(w); setStep(key); setArea(st.domain); setTweak({}); const r = suggest(s, now, w, st.domain, key); setRec(r); setPick(r.ranked[0]?.optionId ?? null); setShown(0); };
   const send = () => { if (!rec) return; const r = run((q, n) => submit(q, n, rec, pick), (r) => (q, n) => withdraw(q, n, r.id!)); if (r.ok) { setSent(r.id!); try { sessionStorage.removeItem("onward-ask"); } catch { /* ignore */ } window.scrollTo(0, 0); } };
 
   if (sent) {
@@ -69,7 +71,7 @@ export function Ask() {
 
     {done && <section className="mt-6 space-y-4">
       <h2 ref={head} tabIndex={-1} className="scroll-mt-20 outline-none!">{urgent ? t("A person should help you with this", "এতে একজন মানুষের সাহায্য দরকার") : best ? t("Here is what fits", "যা আপনার সাথে মেলে") : t("We are not sure yet", "আমরা এখনও নিশ্চিত নই")}</h2>
-      {rec.flags.some((f) => f.level !== "info") && <Flags rec={{ ...rec, flags: rec.flags.filter((f) => f.level !== "info") }} />}
+      {rec.flags.some(top) && <Flags rec={{ ...rec, flags: rec.flags.filter(top) }} onFirst={startWith} />}
       {!rec.intake.domain && !urgent && <div className="flex flex-wrap gap-2">{(Object.keys(DOMAINS) as Domain[]).map((d) => <Button key={d} kind="plain" onClick={() => { setArea(d); look(d); }}><Icon n={d} />{t(DOMAINS[d])}</Button>)}</div>}
       {best && !urgent && <>
         {also.length > 0 && <Note tone="go"><p>{rec.intake.insteadOf ? t(`You asked for two things. Start with ${DOMAINS[rec.intake.domain!].en}, because ${DOMAINS[rec.intake.insteadOf].en} has to wait for it.`, `আপনি দুটি জিনিস চেয়েছেন। আগে ${DOMAINS[rec.intake.domain!].bn}, কারণ ${DOMAINS[rec.intake.insteadOf].bn} এর জন্য সেটি আগে দরকার।`) : t(`We start with: ${DOMAINS[rec.intake.domain!].en}.`, `শুরু করছি: ${DOMAINS[rec.intake.domain!].bn}।`)} {t(`You also mentioned: ${also.map((d) => DOMAINS[d].en).join(", ")}. We come back to that after you send this.`, `আপনি আরও বলেছেন: ${also.map((d) => DOMAINS[d].bn).join(", ")}। এটি পাঠানোর পর সেটিও দেখব।`)}</p></Note>}
@@ -79,7 +81,7 @@ export function Ask() {
           {rec.intake.missing.includes("when") && <Chips label={t("How soon?", "কত দ্রুত?")} items={[[2, t("In 2 days", "২ দিনে")], [7, t("This week", "এই সপ্তাহে")], [30, t("This month", "এই মাসে")]]} on={(v) => { const w = { ...tweak, withinDays: v }; setTweak(w); look(area, w, true); }} />}
           {rec.intake.missing.includes("budget") && <Chips label={t("What can you pay?", "কত দিতে পারবেন?")} items={[[0, t("Nothing", "কিছুই না")], [50, t("Up to $50", "$৫০ পর্যন্ত")], [200, t("Up to $200", "$২০০ পর্যন্ত")]]} on={(v) => { const w = { ...tweak, budget: v }; setTweak(w); look(area, w, true); }} />}</div>}
         {others.length > 0 && <div className="space-y-3"><p className="sign pt-1 text-lg font-bold">{t("Other options", "অন্য বিকল্প")}</p>{others.map((o) => <OptionPick key={o.optionId} r={o} on={pick === o.optionId} pick={() => setPick(o.optionId)} name="opt" />)}</div>}
-        {rec.flags.some((f) => f.level === "info") && <Flags rec={{ ...rec, flags: rec.flags.filter((f) => f.level === "info") }} />}
+        {rec.flags.some((f) => !top(f)) && <Flags rec={{ ...rec, flags: rec.flags.filter((f) => !top(f)) }} />}
       </>}
       {(best || urgent) && <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t-2 border-line bg-day px-4 py-3 sm:mx-0 sm:px-0"><Button onClick={send} className="text-lg"><Icon n="arrow" />{urgent ? t("Send to a person now", "এখনই একজনকে পাঠান") : t("Send to a helper", "সহায়ককে পাঠান")}</Button></div>}
       {best && pick && !urgent && <div className="flex flex-wrap items-center gap-x-5"><button type="button" className="min-h-11 cursor-pointer font-medium underline underline-offset-4" onClick={again}>{t("Start over", "নতুন করে শুরু")}</button><Say text={{ en: `${kb(pick)?.title.en}. ${kb(pick)?.summary.en}`, bn: `${kb(pick)?.title.bn}। ${kb(pick)?.summary.bn}` }} /></div>}

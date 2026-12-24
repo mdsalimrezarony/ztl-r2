@@ -110,7 +110,10 @@ export function safeguard(i: Intake, ranked: Ranked[], c: Case | undefined, open
   const step = c?.steps.find((s) => s.key === i.stepKey);
   if (step && c && statusOf(step, c.steps) === "waiting") {
     const b = blockers(step, c.steps);
-    out.push({ level: "warn", code: "TOO-EARLY", text: x(`"${step.title.en}" has to wait for: ${b.map((s) => s.title.en).join(", ")}. You can still ask, but that step comes first.`, `"${step.title.bn}" এর আগে দরকার: ${b.map((s) => s.title.bn).join(", ")}। তবু জিজ্ঞেস করতে পারেন।`) });
+    // Walk back to a step that can really start today.
+    const back = (k: string): string => { const q = c.steps.find((o) => o.key === k)!, p = blockers(q, c.steps); return p.length ? back(p[0].key) : k; };
+    const root = back(step.key), free = c.steps.find((o) => o.key === root && !o.bookedBy);
+    out.push({ level: "warn", code: "TOO-EARLY", firstStep: free?.key, text: x(`"${step.title.en}" has to wait for: ${b.map((s) => s.title.en).join(", ")}. You can still ask now, but it will go faster in the right order.`, `"${step.title.bn}" এর আগে দরকার: ${b.map((s) => s.title.bn).join(", ")}। এখনও চাইতে পারেন, তবে ঠিক ক্রমে গেলে দ্রুত হবে।`) });
   }
   if (i.domain && open.some((r) => r.domain === i.domain && r.stepKey === i.stepKey && ["submitted", "needs_info", "approved"].includes(r.status)))
     out.push({ level: "warn", code: "DUPLICATE", text: x("You already have an open request for this step.", "এই ধাপের জন্য আপনার একটি অনুরোধ ইতিমধ্যে চলছে।") });
