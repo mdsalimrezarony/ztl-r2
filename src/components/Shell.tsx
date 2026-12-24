@@ -30,6 +30,8 @@ function Frame({ children }: { children: React.ReactNode }) {
     window.addEventListener("keydown", k); window.addEventListener("pointerdown", c);
     return () => { window.removeEventListener("keydown", k); window.removeEventListener("pointerdown", c); };
   }, [open]);
+  const last = useRef(path);
+  useEffect(() => { if (last.current !== path) { last.current = path; closeToast(); } }, [path, closeToast]);
   const on = (h: string) => (h === "/app" ? path.startsWith("/app") && path !== "/app/ask" : h === "/" ? path === "/" : path === h);
   const deck = path === "/presentation" || path === "/pitchdeck";
   const go = () => setOpen("");

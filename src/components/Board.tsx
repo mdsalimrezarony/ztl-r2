@@ -44,5 +44,5 @@ export function Board({ c, preview = false, actions = false, limit }: { c: Case;
     })}</ul>
   </div>);
 }
-const lang2 = (t: ReturnType<typeof useApp>["t"], b: { title: { en: string; bn: string } }[]) => <>: {b.map((s) => t(s.title)).join(", ")}</>;
+const lang2 = (t: ReturnType<typeof useApp>["t"], b: { title: { en: string; bn: string } }[]) => <> {t("for", "কারণ আগে দরকার")}: {b.map((s) => t(s.title)).join(", ")}</>;
 export function MyBoardPreview() { const { s } = useApp(); const c = caseOf(s) ?? s.cases[0]; return c ? <Board c={c} preview limit={7} /> : null; }

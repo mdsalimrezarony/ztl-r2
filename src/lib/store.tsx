@@ -48,12 +48,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setToast({ msg: r.msg, ok: r.ok, n: Date.now(), undo: r.ok && undo ? () => { const u = undo(r)(ref.current, Date.now()); commit(u.state); setToast({ msg: u.msg, ok: u.ok, n: Date.now() }); } : undefined });
     return r;
   }, [commit]);
+  const closeToast = useCallback(() => setToast(null), []);
   const v = useMemo<Ctx>(() => ({
-    s, now, ready, lang: s.lang, toast, closeToast: () => setToast(null), run,
+    s, now, ready, lang: s.lang, toast, closeToast, run,
     t: (a, bn) => (typeof a === "string" ? (s.lang === "bn" && bn ? bangla(bn) : a) : s.lang === "bn" ? bangla(a.bn) : a.en),
     set: (f) => commit(f(ref.current)),
     reset: () => { const l = ref.current.lang; commit({ ...buildSeed(Date.now()), lang: l }); setToast({ ok: true, n: Date.now(), msg: { en: "Demo data is back to the start.", bn: "ডেমো তথ্য শুরুর অবস্থায় ফিরেছে।" } }); },
     date: (i) => new Date(i).toLocaleDateString(s.lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }),
-  }), [s, now, ready, toast, run, commit]);
+  }), [s, now, ready, toast, run, commit, closeToast]);
   return <C.Provider value={v}>{children}</C.Provider>;
 }

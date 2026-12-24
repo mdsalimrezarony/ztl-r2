@@ -9,9 +9,9 @@ export const DESKS: Record<Desk, Txt> = { attorney: x("Attorney", "আইনজ�
 export const DESK_OF: Record<Domain, Desk> = { law: "attorney", documents: "attorney", work: "recruiter", interview: "recruiter", credentials: "recruiter", english: "nonprofit", housing: "nonprofit", benefits: "nonprofit", community: "nonprofit" };
 export const REQ: Record<RequestStatus, Txt> = {
   submitted: x("Waiting for a helper", "সহায়কের অপেক্ষায়"), needs_info: x("Helper has a question", "সহায়কের প্রশ্ন আছে"), approved: x("Approved and booked", "অনুমোদিত ও বুক করা"),
-  rejected: x("Not approved", "অনুমোদিত নয়"), completed: x("Done", "সম্পন্ন"), withdrawn: x("You cancelled this", "আপনি বাতিল করেছেন"),
+  rejected: x("Not approved", "অনুমোদিত নয়"), completed: x("Done", "সম্পন্ন"), withdrawn: x("Cancelled", "বাতিল"),
 };
-export const STEP: Record<StepStatus, Txt> = { done: x("Done", "সম্পন্ন"), booked: x("Booked", "বুক করা"), ready: x("Ready now", "এখনই করা যায়"), waiting: x("Waiting for", "অপেক্ষা করছে") };
+export const STEP: Record<StepStatus, Txt> = { done: x("Done", "সম্পন্ন"), booked: x("Booked", "বুক করা"), ready: x("Ready now", "এখনই করা যায়"), waiting: x("Waiting", "অপেক্ষায়") };
 export const SHARE: Record<ShareKey, Txt> = {
   status: x("Immigration status and legal steps", "অভিবাসন অবস্থা ও আইনি ধাপ"), papers: x("Papers and expiry dates", "কাগজপত্র ও মেয়াদ"),
   work: x("Job history and skills", "কাজের অভিজ্ঞতা ও দক্ষতা"), money: x("Housing and benefits", "বাসা ও সরকারি সুবিধা"),
