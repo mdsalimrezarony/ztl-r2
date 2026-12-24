@@ -89,7 +89,7 @@ export function buildSeed(now: number): State {
   const helper = { attorney: users[6], nonprofit: users[7], recruiter: users[8] };
   [...reqs].sort((a, b) => b[3] - a[3]).forEach(([uid, text, status, ago, note]) => {
     const u = users.find((q) => q.id === uid)!, c = cases.find((q) => q.userId === uid)!;
-    const at = now - ago * DAY - 3 * 3600000, rid = id("REQ");
+    const at = now - ago * DAY - (2 + ((n * 13) % 7)) * 3600000 - ((n * 17) % 53) * 60000, rid = id("REQ");
     const rec = orchestrate({ text, userLang: u.lang, c, open: [], at: iso(at), id: id("REC") });
     const domain = rec.intake.domain ?? "community", desk = rec.intake.urgent ? "nonprofit" : DESK_OF[domain], h = helper[desk];
     // Finished requests belong to the finished step of that area, not to the next open one.

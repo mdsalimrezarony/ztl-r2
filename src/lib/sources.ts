@@ -1,8 +1,7 @@
 export const SRC = {
   kff: ["KFF / LA Times Survey of Immigrants, 2023", "https://www.kff.org/racial-equity-and-health-policy/poll-finding/five-key-facts-about-immigrants-understanding-of-u-s-immigration-laws-including-public-charge/"],
   mpi: ["Migration Policy Institute on credential recognition", "https://www.migrationpolicy.org/article/credential-recognition-trends"],
-  dt: ["Dhaka Tribune on BBS Labour Force Survey 2024", "https://www.dhakatribune.com/bangladesh/399203/highest-costs-lowest-returns-bangladeshi"],
-  debt: ["Dhaka Tribune: the debt trap behind migration", "https://www.dhakatribune.com/bangladesh/427955/the-debt-trap-behind-bangladesh%E2%80%99s-migration-dream"],
+  debt: ["Dhaka Tribune on the BBS Labour Force Survey 2024", "https://www.dhakatribune.com/bangladesh/427955/the-debt-trap-behind-bangladesh%E2%80%99s-migration-dream"],
   star: ["Daily Star: migration cost high, pay low", "https://www.thedailystar.net/nrb/migration/news/international-migrants-day-migration-cost-high-pay-low-2919821"],
   gv: ["Global Voices on Bangladesh-Malaysia recruitment, 2026", "https://globalvoices.org/2026/10/12/bangladesh-malaysia-recruitment-reforms-revive-old-questions-over-the-cost-of-migration/"],
   eoir: ["US Justice Department (EOIR) notice on notarios", "https://www.justice.gov/eoir/notario-national-notice"],

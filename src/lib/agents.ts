@@ -65,17 +65,23 @@ export const guessStep = (domain: Domain | null, c: Case | undefined, text = "")
   return (open.find((s) => statusOf(s, c.steps) === "ready") ?? open[0])?.key;
 };
 
+const COMMON = new Set("with need want help free from this that have your for the and can days week weeks month pay near online evening someone please would like find step first আমার চাই দরকার একটি জন্য সাথে মধ্যে দিনের সাহায্য বিনামূল্যে".split(" "));
+/** Words from the request that also appear in a service's own title or summary. */
+function sharedWords(text: string, o: KBRecord): string[] {
+  const hay = `${o.title.en} ${o.summary.en} ${o.title.bn} ${o.summary.bn}`.toLowerCase(), stem = (w: string) => (/^[a-z]/.test(w) ? w.replace(/(ing|ers|er|es|ed|e|s)$/, "") : w);
+  return [...new Set(text.toLowerCase().split(/[^\p{L}\p{M}]+/u).filter((w) => w.length > 3 && !COMMON.has(w) && stem(w).length > 2 && hay.includes(stem(w))))];
+}
 /** Route Planner: a fixed 100-point score, then small, visible changes from the person's own preferences. */
 export function routePlanner(i: Intake, services: KBRecord[], userLang: Lang, prefs?: Prefs): Ranked[] {
   const lang = i.lang ?? userLang;
   return services.map((o): Ranked => {
     const f: Factor[] = [];
-    const step = !!i.stepKey && o.steps.includes(i.stepKey);
-    f.push({ label: x("Fits your step", "আপনার ধাপের সাথে মেলে"), max: 35, points: step ? 35 : 20, note: step ? x("Made for this exact step", "ঠিক এই ধাপের জন্য") : x("Same area, different step", "একই বিষয়, অন্য ধাপ") });
+    const step = !!i.stepKey && o.steps.includes(i.stepKey), same = sharedWords(i.text, o), base = step ? 23 : 12, fit = base + Math.min(12, same.length * 4);
+    f.push({ label: x("Fits your step", "আপনার ধাপের সাথে মেলে"), max: 35, points: fit, note: same.length ? x(`Matches your words: ${same.slice(0, 3).join(", ")}`, `আপনার কথার সাথে মেলে: ${same.slice(0, 3).join(", ")}`) : step ? x("Made for this step", "এই ধাপের জন্য") : x("Same area, different step", "একই বিষয়, অন্য ধাপ") });
     const costPts = o.cost === 0 ? 20 : i.budget !== null ? (o.cost <= i.budget ? 15 : 3) : Math.max(4, Math.round(18 - o.cost / 15));
     f.push({ label: x("Cost", "খরচ"), max: 20, points: costPts, note: o.cost === 0 ? x("Free", "বিনামূল্যে") : i.budget !== null && o.cost > i.budget ? x(`$${o.cost}, more than you can pay`, `$${o.cost}, আপনার সাধ্যের বেশি`) : x(`$${o.cost}`, `$${o.cost}`) });
     const late = i.withinDays !== null && o.waitDays > i.withinDays;
-    const waitPts = i.withinDays === null ? Math.max(3, Math.round(20 - o.waitDays * 0.7)) : late ? Math.max(2, 12 - (o.waitDays - i.withinDays) * 2) : 20;
+    const waitPts = i.withinDays === null ? Math.max(3, Math.round(20 - o.waitDays * 0.7)) : late ? Math.max(1, 9 - (o.waitDays - i.withinDays!) * 3) : 20;
     f.push({ label: x("Speed", "কত দ্রুত"), max: 20, points: waitPts, note: late ? x(`${o.waitDays} days, later than you asked`, `${o.waitDays} দিন, আপনার চাওয়ার পরে`) : x(`Starts in ${o.waitDays} days`, `${o.waitDays} দিনে শুরু`) });
     const own = o.langs.includes(lang);
     f.push({ label: x("Language", "ভাষা"), max: 15, points: own ? 15 : 5, note: own ? (lang === "bn" ? x("Bangla spoken", "বাংলায় কথা বলা যায়") : x("English spoken", "ইংরেজিতে কথা বলা যায়")) : x("English only", "শুধু ইংরেজি") });

@@ -40,6 +40,8 @@ t("a waiting step cannot be finished", !E.finishStep(s0, now, "licence").ok);
 const urg = E.suggest(s0, now, "My boss took my passport and I am not allowed to leave");
 t("danger words: no suggestion, a person first", urg.ranked.length === 0 && urg.flags[0].level === "block" && E.submit(s0, now, urg, null).ok);
 t("ID numbers are hidden", maskIds("my number is 123-45-6789 and A123456789").count === 2);
+t("own words count: food help finds the food pantry first", E.suggest(s0, now, "Is there free food help near me this week?").ranked[0].optionId === "KB-19");
+t("two needs in one message: both are kept", (() => { const i = frontDesk("I need a room to rent and a first job this week"); return i.domain === "housing" && i.others.includes("work"); })());
 t("memory changes order or score but hides nothing", (() => { const on = E.suggest(s0, now, "english class"); const off = E.suggest(E.setPrefs(s0, now, { on: false }).state, now, "english class"); return on.ranked.length === off.ranked.length && !!on.ranked[0].prefNote && !off.ranked.some((r) => r.prefNote); })());
 t("what-if: a higher budget and shorter time changes the winner", E.suggest(s0, now, "translate my diploma", undefined, undefined, { budget: 100, withinDays: 1 }).ranked[0].optionId === "KB-06" && E.suggest(s0, now, "translate my diploma", undefined, undefined, { budget: 0, withinDays: 14 }).ranked[0].optionId === "KB-05");
 t("scam check: finds a fee and a passport demand", scamCheck("Guaranteed visa! Pay the processing fee today only and send your passport").level === "high" && scamCheck("Interview on Monday at our office").level === "none");

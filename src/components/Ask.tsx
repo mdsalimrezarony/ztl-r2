@@ -12,7 +12,7 @@ import type { Domain, Recommendation, Txt } from "@/lib/types";
 
 const EX: Txt[] = [
   { en: "Translate my nursing diploma from Bangla within 7 days. I can pay $40.", bn: "আমার নার্সিং ডিপ্লোমা বাংলা থেকে অনুবাদ করতে চাই, ৭ দিনের মধ্যে। ৪০ ডলার দিতে পারব।" },
-  { en: "I need a first job in care this week.", bn: "এই সপ্তাহে একটি প্রথম চাকরি দরকার।" },
+  { en: "I need a room to rent and a first job this week.", bn: "এই সপ্তাহে একটি ঘর ভাড়া ও প্রথম চাকরি দরকার।" },
   { en: "Free help to check my work permit, online.", bn: "অনলাইনে বিনামূল্যে ওয়ার্ক পারমিট যাচাই করতে চাই।" },
   { en: "I want to practise for an interview in the evening.", bn: "সন্ধ্যায় ইন্টারভিউ অনুশীলন করতে চাই।" },
 ];
@@ -38,6 +38,8 @@ export function Ask() {
     const r = suggest(s, now, text, d, step, tw); setRec(r); setPick(r.ranked[0]?.optionId ?? null); setShown(quick ? 4 : 0);
   };
   const again = () => { setRec(null); setSent(null); setShown(0); setTweak({}); setArea(undefined); setStep(undefined); };
+  const also = rec?.intake.urgent ? [] : rec?.intake.others ?? [];
+  const nextNeed = (d: Domain) => { setSent(null); setStep(undefined); setArea(d); setTweak({}); const r = suggest(s, now, text, d); setRec(r); setPick(r.ranked[0]?.optionId ?? null); setShown(0); };
   const send = () => { if (!rec) return; const r = run((q, n) => submit(q, n, rec, pick), (r) => (q, n) => withdraw(q, n, r.id!)); if (r.ok) { setSent(r.id!); try { sessionStorage.removeItem("onward-ask"); } catch { /* ignore */ } window.scrollTo(0, 0); } };
 
   if (sent) {
@@ -48,6 +50,7 @@ export function Ask() {
         <li><b>{t("Now", "এখন")}</b><br />{t("Nothing is booked and nothing is paid. You can still cancel.", "কিছু বুক হয়নি, টাকাও লাগেনি। এখনও বাতিল করা যায়।")}</li>
         <li><b>{t("Next", "এরপর")}</b><br />{t(`${h.name} (${DESKS[r.desk].en}) reads it and says yes, suggests a change, or asks you a question.`, `${h.name} (${DESKS[r.desk].bn}) পড়ে হ্যাঁ বলবেন, বদল প্রস্তাব করবেন, বা প্রশ্ন করবেন।`)}</li>
         <li><b>{t("Then", "তারপর")}</b><br />{t("The answer shows on your board and under the bell.", "উত্তর আপনার বোর্ডে ও ঘণ্টা চিহ্নে আসবে।")}</li></ol>}
+      {!gone && also.length > 0 && <div className="mb-6"><Note tone="warn"><p className="font-semibold">{t("You mentioned something else too. Ask for it now?", "আপনি আরও কিছু বলেছিলেন। এখন চাইবেন?")}</p><div className="mt-2 flex flex-wrap gap-2">{also.map((d) => <Button key={d} kind="plain" onClick={() => nextNeed(d)}><Icon n={d} />{t(DOMAINS[d])}</Button>)}</div></Note></div>}
       <div className="flex flex-wrap gap-3">{!gone && <LinkButton href={`/admin?open=${sent}`}>{t("See it from the helper's side", "সহায়কের দিক থেকে দেখুন")}<Icon n="arrow" /></LinkButton>}<LinkButton href="/app" kind="plain">{t("Back to my board", "আমার বোর্ডে ফিরুন")}</LinkButton>{!gone && <Button kind="plain" onClick={() => run((q, n) => withdraw(q, n, sent))}>{t("Cancel request", "অনুরোধ বাতিল")}</Button>}<Button kind="plain" onClick={() => { again(); type(""); }}>{t("Ask for something else", "অন্য কিছু চান")}</Button></div></div>);
   }
   const best = rec?.ranked[0], others = rec?.ranked.slice(1) ?? [], done = rec && shown >= 4, urgent = rec?.intake.urgent;
@@ -74,6 +77,7 @@ export function Ask() {
           {rec.intake.missing.includes("budget") && <Chips label={t("What can you pay?", "কত দিতে পারবেন?")} items={[[0, t("Nothing", "কিছুই না")], [50, t("Up to $50", "$৫০ পর্যন্ত")], [200, t("Up to $200", "$২০০ পর্যন্ত")]]} on={(v) => { const w = { ...tweak, budget: v }; setTweak(w); look(area, w, true); }} />}</div>}
         <p>{t(sure(rec.confidence))} ({rec.confidence}%). {t("These are fixed rules, not a person. Your helper checks it.", "এটি নির্দিষ্ট নিয়মে করা, মানুষের নয়। আপনার সহায়ক যাচাই করবেন।")}</p>
         <OptionPick r={best} best on={pick === best.optionId} pick={() => setPick(best.optionId)} name="opt" />
+        {also.length > 0 && <p>{t(`We start with: ${DOMAINS[rec.intake.domain!].en}. You also mentioned: ${also.map((d) => DOMAINS[d].en).join(", ")}. We will come back to that after you send this.`, `শুরু করছি: ${DOMAINS[rec.intake.domain!].bn}। আপনি আরও বলেছেন: ${also.map((d) => DOMAINS[d].bn).join(", ")}। এটি পাঠানোর পর সেটিও দেখব।`)}</p>}
         {others.length > 0 && <div className="space-y-3"><p className="sign pt-1 text-lg font-bold">{t("Other options", "অন্য বিকল্প")}</p>{others.map((o) => <OptionPick key={o.optionId} r={o} on={pick === o.optionId} pick={() => setPick(o.optionId)} name="opt" />)}</div>}
         {rec.flags.some((f) => f.level === "info") && <Flags rec={{ ...rec, flags: rec.flags.filter((f) => f.level === "info") }} />}
       </>}
