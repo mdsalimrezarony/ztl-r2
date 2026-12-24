@@ -89,7 +89,8 @@ export function Ask() {
     </section>}
   </div>
   <aside className="space-y-4 self-start lg:sticky lg:top-20"><Note><p className="font-semibold">{t("How it works", "যেভাবে কাজ করে")}</p><ol className="mt-1 list-decimal pl-5"><li>{t("You say what you need.", "আপনি প্রয়োজন বলেন।")}</li><li>{t("Simulated AI finds and ranks options.", "সিমুলেটেড এআই বিকল্প সাজায়।")}</li><li>{t("You choose one.", "আপনি একটি বেছে নেন।")}</li><li>{t("A person approves it.", "একজন মানুষ অনুমোদন করেন।")}</li></ol></Note>
-    <p className="text-[0.98rem]"><Link href="/app/settings" className="font-medium underline underline-offset-4">{t("Choose what each helper can see", "কোন সহায়ক কী দেখবেন ঠিক করুন")}</Link></p></aside></div>);
+    <p className="text-[0.98rem]"><Link href="/app/settings" className="font-medium underline underline-offset-4">{t("Choose what each helper can see", "কোন সহায়ক কী দেখবেন ঠিক করুন")}</Link></p></aside>
+    <p className="mt-10 border-t-2 border-line pt-3">{t("Not safe right now? In the US call", "এখন নিরাপদ নন? যুক্তরাষ্ট্রে ফোন করুন")} <a className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href="tel:911">911</a>. {t("Forced to work, or papers taken:", "জোর করে কাজ করানো বা কাগজ কেড়ে নেওয়া হলে:")} <a className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href="tel:18883737888">1-888-373-7888</a></p></div>);
 }
 function Chips({ label, items, on }: { label: string; items: [number, string][]; on: (v: number) => void }) {
   return <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2"><span className="mr-1 w-full font-medium sm:w-auto">{label}</span>{items.map(([v, l]) => <button type="button" key={v} onClick={() => on(v)} className="min-h-11 cursor-pointer rounded-md border-2 border-line bg-paper px-3 font-medium hover:border-terminal">{l}</button>)}</div>;
