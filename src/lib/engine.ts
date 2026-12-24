@@ -33,7 +33,7 @@ export function submit(s0: State, now: number, rec: Recommendation, optionId: st
   if (!rec.intake.urgent && !optionId) return fail(s0, "Choose one option first.", "আগে একটি বিকল্প বেছে নিন।");
   const dup = s0.requests.find((r) => r.userId === u.id && r.domain === domain && r.stepKey === rec.intake.stepKey && r.urgent === rec.intake.urgent && ["submitted", "needs_info", "approved"].includes(r.status));
   if (dup) return { ...fail(s0, `You already asked for this (${dup.id}). Open it in "My requests" or cancel it first.`, `আপনি এটি আগেই চেয়েছেন (${dup.id})। "আমার অনুরোধ" দেখুন বা আগে সেটি বাতিল করুন।`), id: dup.id };
-  let [s, id] = nid(s0, "REQ");
+  const [s1, id] = nid(s0, "REQ"); let s = s1;
   const desk = rec.intake.urgent ? "nonprofit" : DESK_OF[domain], h = helperOf(s, desk);
   const r: HelpRequest = { id, userId: u.id, text: rec.intake.text, domain, desk, stepKey: rec.intake.stepKey, optionId, rec, status: "submitted", urgent: rec.intake.urgent, createdAt: iso(now), updatedAt: iso(now) };
   s = { ...s, requests: [r, ...s.requests] };
@@ -132,7 +132,7 @@ export function addPaper(s0: State, now: number, title: string, original: Paper[
   const e = expires ? Date.parse(expires) : 0;
   if (expires && (Number.isNaN(e) || e < Date.UTC(1990, 0) || e > Date.UTC(2100, 0))) return fail(s0, "That date does not look right. Check the year.", "তারিখটি ঠিক মনে হচ্ছে না। সাল দেখুন।");
   if (s0.papers.some((p) => p.userId === s0.userId && p.title.en.toLowerCase() === t.toLowerCase())) return fail(s0, "This paper is already in your list.", "এই কাগজ আগেই তালিকায় আছে।");
-  let [s, id] = nid(s0, "PAP");
+  const [s1, id] = nid(s0, "PAP"); let s = s1;
   s = { ...s, papers: [{ id, userId: s.userId, title: x(t, t), original, translation: original === "en" ? "not_needed" : "missing", expires: e ? iso(e) : undefined }, ...s.papers] };
   s = log(s, now, { who: me(s)?.name ?? "User", role: "newcomer", action: "Added a paper", target: t, why: "Added by the person", before: "none", after: "listed" });
   return { state: s, ok: true, msg: x("Added. Only the name and date are kept, not the paper.", "যোগ হয়েছে। শুধু নাম ও তারিখ রাখা হয়, কাগজ নয়।") };
@@ -143,7 +143,7 @@ export function removePaper(s0: State, now: number, id: string): Result {
 }
 export function saveDraft(s0: State, now: number, d: { to: string; topic: string; body: string }, send: boolean): Result {
   if (d.body.trim().length < 10) return fail(s0, "The message is too short to send.", "বার্তাটি খুব ছোট।");
-  let [s, id] = nid(s0, "MSG");
+  const [s1, id] = nid(s0, "MSG"); let s = s1;
   s = { ...s, drafts: [{ id, userId: s.userId, ...d, body: maskIds(d.body).text, status: send ? "sent" : "draft", at: iso(now) }, ...s.drafts] };
   s = log(s, now, { who: me(s)?.name ?? "User", role: "newcomer", action: send ? "Approved and sent a message (simulated)" : "Saved a draft", target: `${id} to ${d.to}`, why: d.topic, before: "draft", after: send ? "sent" : "draft" });
   if (send) { const desk = s.users.find((u) => u.name === d.to)?.desk; if (desk) s = tell(s, now, desk, x(`Message from ${me(s)?.name}: ${d.topic}`, `${me(s)?.name} এর বার্তা: ${d.topic}`)); }

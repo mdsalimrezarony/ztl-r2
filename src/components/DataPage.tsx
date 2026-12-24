@@ -1,0 +1,12 @@
+"use client";
+import { useState } from "react";
+import { useApp } from "@/lib/store";
+import { deleteUser, exportUser, me } from "@/lib/engine";
+import { Button, Note, csv, save } from "./ui";
+export function DataTools() {
+  const { s, t, run, reset } = useApp(); const [ask, setAsk] = useState(false); const u = me(s), e = exportUser(s);
+  if (!u) return <Note tone="go"><p className="font-semibold">{t("Your data is deleted from this browser.", "এই ব্রাউজার থেকে আপনার তথ্য মুছে ফেলা হয়েছে।")}</p><p>{t("Nobody can bring it back. You can load the example person again to keep testing.", "এটি আর ফেরানো যায় না। পরীক্ষার জন্য উদাহরণ ব্যক্তিকে আবার আনতে পারেন।")}</p><Button className="mt-2" onClick={reset}>{t("Reset demo data", "ডেমো তথ্য রিসেট")}</Button></Note>;
+  return (<div className="border-t-8 border-sign bg-paper p-5"><h2>{t(`What we hold about ${u.name}`, `${u.name} সম্পর্কে যা আছে`)}</h2><ul className="my-3 grid gap-x-8 sm:grid-cols-2">{([[t("Requests", "অনুরোধ"), e.requests.length], [t("Steps on the board", "বোর্ডের ধাপ"), e.case?.steps.length ?? 0], [t("Papers (name and date only)", "কাগজ (শুধু নাম ও তারিখ)"), e.papers.length], [t("Notices", "খবর"), e.notices.length], [t("Messages", "বার্তা"), e.messages.length], [t("Remembered choices", "মনে রাখা পছন্দ"), e.preferences?.past.length ?? 0]] as const).map(([l, n]) => <li key={l} className="flex justify-between border-b border-line py-1.5"><span>{l}</span><b>{n}</b></li>)}</ul>
+    <div className="flex flex-wrap gap-3"><Button onClick={() => save("my-onward-data.json", JSON.stringify(e, null, 2))}>{t("Download everything (JSON)", "সব ডাউনলোড (JSON)")}</Button><Button kind="plain" onClick={() => save("my-requests.csv", csv([["id", "status", "request", "service", "created"], ...e.requests.map((r) => [r.id, r.status, r.text, r.optionId ?? "", r.createdAt])]), "text/csv")}>{t("Requests as CSV", "অনুরোধ CSV")}</Button><Button kind="stop" onClick={() => setAsk(true)} aria-expanded={ask}>{t("Delete my data", "আমার তথ্য মুছুন")}</Button></div>
+    {ask && <div className="mt-4"><Note tone="stop"><p className="font-semibold">{t(`Delete everything about ${u.name}? This cannot be undone.`, `${u.name} এর সব তথ্য মুছবেন? এটি ফেরানো যায় না।`)}</p><div className="mt-2 flex flex-wrap gap-3"><Button kind="stop" onClick={() => { run((q, n) => deleteUser(q, n)); setAsk(false); }}>{t("Yes, delete for good", "হ্যাঁ, চিরতরে মুছুন")}</Button><Button kind="plain" onClick={() => setAsk(false)}>{t("Keep my data", "তথ্য রাখুন")}</Button></div></Note></div>}</div>);
+}

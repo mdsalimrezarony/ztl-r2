@@ -28,9 +28,9 @@ export function Why({ r }: { r: Ranked }) {
   </details>);
 }
 export function sure(c: number) { return c >= 75 ? { en: "Fairly sure", bn: "বেশ নিশ্চিত" } : c >= 50 ? { en: "Partly sure", bn: "কিছুটা নিশ্চিত" } : { en: "Not sure", bn: "নিশ্চিত নই" }; }
-export function Flags({ rec }: { rec: Recommendation }) {
+export function Flags({ rec, helper = false }: { rec: Recommendation; helper?: boolean }) {
   const { t } = useApp();
-  return <div className="space-y-2">{rec.flags.map((f) => <Note key={f.code} tone={f.level === "block" ? "stop" : f.level === "warn" ? "warn" : "info"}><p>{t(f.text)}</p>{f.ruleId && f.level !== "block" && <p className="text-[0.95rem]"><RuleLink id={f.ruleId} /></p>}</Note>)}</div>;
+  return <div className="space-y-2">{rec.flags.map((f) => <Note key={f.code} tone={f.level === "block" ? "stop" : f.level === "warn" ? "warn" : "info"}><p>{helper && f.level === "block" ? t("This person may be in danger. Read it now and call them. No service was suggested. If they are at risk right away, emergency services come first.", "এই ব্যক্তি বিপদে থাকতে পারেন। এখনই পড়ুন ও ফোন করুন। কোনো সেবা সাজেস্ট করা হয়নি। তাৎক্ষণিক ঝুঁকি থাকলে আগে জরুরি সেবা।") : t(f.text)}</p>{f.ruleId && f.level !== "block" && <p className="text-[0.95rem]"><RuleLink id={f.ruleId} /></p>}</Note>)}</div>;
 }
 export function Trace({ rec, shown = 4, dark = false }: { rec: Recommendation; shown?: number; dark?: boolean }) {
   const { t } = useApp();
