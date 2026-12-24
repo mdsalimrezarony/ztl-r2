@@ -2,6 +2,7 @@ import { orchestrate } from "./agents";
 import { DAY } from "./board";
 import { DESK_OF } from "./labels";
 import { kb } from "./kb";
+import { SEED_BN } from "./seedBn";
 import type { Approval, AuditEvent, Case, Domain, HelpRequest, Notice, Paper, Prefs, RequestStatus, Sharing, State, Step, Txt, User } from "./types";
 const x = (en: string, bn: string): Txt => ({ en, bn });
 export const SSR_NOW = Date.UTC(2026, 11, 24, 6);
@@ -103,10 +104,10 @@ export function buildSeed(now: number): State {
       approvals.push({ id: id("APR"), requestId: rid, helperId: h.id, decision: d, note: note ?? "", at: r.updatedAt });
       audit.push({ id: id("AUD"), at: r.updatedAt, who: h.name, role: "helper", action: d === "asked" ? "Asked a question" : d === "rejected" ? "Did not approve" : "Approved", target: rid, why: note ?? "", before: "submitted", after: status === "completed" ? "approved" : status });
       if (status === "approved" && stepKey) { const s = c.steps.find((q) => q.key === stepKey); if (s && !s.done) s.bookedBy = rid; }
-      notices.push({ id: id("NTC"), to: uid, at: r.updatedAt, read: ago > 3, requestId: rid, text: d === "asked" ? x(`${h.name} asked: ${note}`, `${h.name} জানতে চেয়েছেন: ${note}`) : d === "rejected" ? x(`Not approved. ${note}`, `অনুমোদিত হয়নি। ${note}`) : x(`${h.name} approved: ${kb(opt)?.title.en}`, `${h.name} অনুমোদন করেছেন: ${kb(opt)?.title.bn}`) });
+      notices.push({ id: id("NTC"), to: uid, at: r.updatedAt, read: ago > 3, requestId: rid, text: d === "asked" ? x(`${h.name} asked: ${note}`, `${h.name} জানতে চেয়েছেন: ${SEED_BN[note ?? ""] ?? note}`) : d === "rejected" ? x(`Not approved. ${note}`, `অনুমোদিত হয়নি। ${SEED_BN[note ?? ""] ?? note}`) : x(`${h.name} approved: ${kb(opt)?.title.en}`, `${h.name} অনুমোদন করেছেন: ${kb(opt)?.title.bn}`) });
       if (status === "completed") audit.push({ id: id("AUD"), at: iso(Date.parse(r.updatedAt) + 9 * 3600000), who: u.name, role: "newcomer", action: "Marked as done", target: rid, why: "Service finished", before: "approved", after: "completed" });
     } else if (status === "withdrawn") audit.push({ id: id("AUD"), at: r.updatedAt, who: u.name, role: "newcomer", action: "Cancelled request", target: rid, why: "Changed my mind", before: "submitted", after: "withdrawn" });
-    if (status === "submitted") notices.push({ id: id("NTC"), to: desk, at: iso(at), read: false, requestId: rid, text: x(`${u.name} asked for help: ${r.text}`, `${u.name} সাহায্য চেয়েছেন: ${r.text}`) });
+    if (status === "submitted") notices.push({ id: id("NTC"), to: desk, at: iso(at), read: false, requestId: rid, text: x(`${u.name} asked for help: ${r.text}`, `${u.name} সাহায্য চেয়েছেন: ${SEED_BN[r.text] ?? r.text}`) });
   });
   const pp = (i: number, userId: string, title: Txt, original: Paper["original"], translation: Paper["translation"], exp?: number): Paper => ({ id: `PAP-0${i}`, userId, title, original, translation, expires: exp ? iso(now + exp * DAY) : undefined });
   const papers = [

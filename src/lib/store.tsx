@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { load, type Result } from "./engine";
 import { buildSeed, SSR_NOW } from "./seed";
+import { SEED_BN } from "./seedBn";
 import type { Lang, State, Txt } from "./types";
 
 const NAMES: [string, string][] = [["Nadia Rahman", "নাদিয়া রহমান"], ["Rafiq Hasan", "রফিক হাসান"], ["Lucia Morales", "লুসিয়া মোরালেস"], ["Abel Tadesse", "আবেল তাদেসে"], ["Olena Koval", "ওলেনা কোভাল"], ["Karim Noori", "করিম নূরী"], ["Grace Whitfield", "গ্রেস হুইটফিল্ড"], ["Samuel Ortega", "স্যামুয়েল ওর্তেগা"], ["Priya Sen", "প্রিয়া সেন"], ["Nadia", "নাদিয়া"]];
@@ -51,7 +52,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const closeToast = useCallback(() => setToast(null), []);
   const v = useMemo<Ctx>(() => ({
     s, now, ready, lang: s.lang, toast, closeToast, run,
-    t: (a, bn) => (typeof a === "string" ? (s.lang === "bn" && bn ? bangla(bn) : a) : s.lang === "bn" ? bangla(a.bn) : a.en),
+    t: (a, bn) => (typeof a === "string" ? (s.lang === "bn" ? bangla(bn ?? SEED_BN[a] ?? a) : a) : s.lang === "bn" ? bangla(a.bn) : a.en),
     set: (f) => commit(f(ref.current)),
     reset: () => { const l = ref.current.lang; commit({ ...buildSeed(Date.now()), lang: l }); setToast({ ok: true, n: Date.now(), msg: { en: "Demo data is back to the start.", bn: "ডেমো তথ্য শুরুর অবস্থায় ফিরেছে।" } }); },
     date: (i) => new Date(i).toLocaleDateString(s.lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }),
