@@ -1,3 +1,4 @@
+import { ics } from "../src/lib/ics";
 import { answerCheck, frontDesk, maskIds, scamCheck } from "../src/lib/agents";
 import { forecast, nextStep, statusOf, unlocks } from "../src/lib/board";
 import * as E from "../src/lib/engine";
@@ -45,6 +46,7 @@ t("two needs in one message: both are kept", (() => { const i = frontDesk("I nee
 t("two needs: the one that has to come first is handled first", (() => { const r = E.suggest(s0, now, "I need a room to rent and a first job this week"); return r.intake.domain === "work" && r.intake.insteadOf === "housing" && r.intake.others[0] === "housing"; })());
 t("work permit is law, not a job search", (() => { const i = frontDesk("Renew my work permit with a lawyer"); return i.domain === "law" && !i.others.includes("work"); })());
 t("too early: points to a step that can start today", (() => { const f = E.suggest(s0, now, "I want to rent an apartment").flags.find((q) => q.code === "TOO-EARLY"); return f?.firstStep === "diploma"; })());
+t("calendar file: valid shape, escaped text, short lines in Bangla", (() => { const f = ics([{ id: "a", at: Date.UTC(2027, 0, 14), text: "Permit, renewal; " + "ওয়ার্ক পারমিট নবায়ন যাচাই করুন ".repeat(4) }], now); return f.startsWith("BEGIN:VCALENDAR\r\n") && f.includes("DTSTART;VALUE=DATE:20270114") && f.includes("DTEND;VALUE=DATE:20270115") && f.includes("Permit\\, renewal\\;") && f.split("\r\n").every((l) => Buffer.byteLength(l) <= 75); })());
 t("memory changes order or score but hides nothing", (() => { const on = E.suggest(s0, now, "english class"); const off = E.suggest(E.setPrefs(s0, now, { on: false }).state, now, "english class"); return on.ranked.length === off.ranked.length && !!on.ranked[0].prefNote && !off.ranked.some((r) => r.prefNote); })());
 t("what-if: a higher budget and shorter time changes the winner", E.suggest(s0, now, "translate my diploma", undefined, undefined, { budget: 100, withinDays: 1 }).ranked[0].optionId === "KB-06" && E.suggest(s0, now, "translate my diploma", undefined, undefined, { budget: 0, withinDays: 14 }).ranked[0].optionId === "KB-05");
 t("scam check: finds a fee and a passport demand", scamCheck("Guaranteed visa! Pay the processing fee today only and send your passport").level === "high" && scamCheck("Interview on Monday at our office").level === "none");

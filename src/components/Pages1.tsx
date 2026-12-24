@@ -8,7 +8,8 @@ import { DESKS, DOMAINS, REQ, SHARE, SHARE_OF } from "@/lib/labels";
 import { defaultPrefs } from "@/lib/seed";
 import { KB, kb } from "@/lib/kb";
 import { Board } from "./Board";
-import { Button, Field, Icon, LinkButton, NoProfile, Note, ReqBadge, StepWord } from "./ui";
+import { Button, Field, Icon, LinkButton, NoProfile, Note, ReqBadge, StepWord, save } from "./ui";
+import { ics } from "@/lib/ics";
 import { Flags, Facts, Trace, Why } from "./Rec";
 import type { Desk, Domain, HelpRequest, Paper, Prefs, ShareKey } from "@/lib/types";
 
@@ -72,16 +73,18 @@ export function Papers() {
 }
 
 export function Calendar() {
-  const { s, t, now, lang } = useApp(); const c = caseOf(s); const [m, setM] = useState(0), [day, setDay] = useState<string | null>(null);
+  const { s, t, now, lang } = useApp(); const c = caseOf(s); const [m, setM] = useState(0), [day, setDay] = useState<string | null>(null), [saved, setSaved] = useState(false);
   if (!c) return <NoProfile />;
   const f = forecast(c.steps), ev: { at: number; text: string; kind: "due" | "plan" | "paper" }[] = [];
   c.steps.forEach((q) => { if (q.done) return; if (q.due) ev.push({ at: Date.parse(q.due), kind: "due", text: t(`Deadline: ${q.title.en}`, `শেষ তারিখ: ${q.title.bn}`) }); ev.push({ at: now + f[q.key] * DAY, kind: "plan", text: t(`Could be done: ${q.title.en}`, `শেষ হতে পারে: ${q.title.bn}`) }); });
   s.papers.filter((p) => p.userId === s.userId && p.expires).forEach((p) => ev.push({ at: Date.parse(p.expires!), kind: "paper", text: t(`Expires: ${p.title.en}`, `মেয়াদ শেষ: ${p.title.bn}`) }));
   s.requests.filter((r) => r.userId === s.userId && r.status === "approved").forEach((r) => ev.push({ at: Date.parse(r.updatedAt) + (kb(r.optionId)?.waitDays ?? 3) * DAY, kind: "due", text: t(`Starts: ${kb(r.optionId)?.title.en}`, `শুরু: ${kb(r.optionId)?.title.bn}`) }));
+  const real = ev.filter((e) => e.kind !== "plan" && e.at > now - DAY).sort((p, q) => p.at - q.at).map((e, i) => ({ id: `${s.userId}-${i}-${e.at}`, at: e.at, text: `Onward: ${e.text}` }));
   const b = new Date(now), first = new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth() + m, 1)), len = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
   const key = (n: number) => new Date(n).toISOString().slice(0, 10), loc = lang === "bn" ? "bn-BD" : "en-GB";
   const col = { due: "bg-stop", plan: "bg-terminal", paper: "bg-sign" }, inMonth = ev.filter((e) => key(e.at).slice(0, 7) === key(+first).slice(0, 7)).sort((p, q) => p.at - q.at), list = day ? inMonth.filter((e) => key(e.at) === day) : inMonth;
   return (<div><h1>{t("My calendar", "আমার ক্যালেন্ডার")}</h1><p className="mt-2 mb-5">{t("Deadlines, bookings and the earliest day each step could be done.", "শেষ তারিখ, বুকিং ও প্রতিটি ধাপ সবচেয়ে আগে কবে শেষ হতে পারে।")}</p>
+    {real.length > 0 && <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2"><Button onClick={() => { save("onward-dates.ics", ics(real, now), "text/calendar;charset=utf-8"); setSaved(true); }}>{t("Save dates to my phone calendar", "ফোনের ক্যালেন্ডারে তারিখ রাখুন")}</Button><p role="status" className="max-w-md">{saved ? t(`Downloaded ${real.length} dates. Open the file to add them. You get a reminder 7 days before each.`, `${real.length}টি তারিখ ডাউনলোড হয়েছে। যোগ করতে ফাইলটি খুলুন। প্রতিটির ৭ দিন আগে মনে করানো হবে।`) : t("Deadlines, bookings and paper dates. Estimates are left out.", "শেষ তারিখ, বুকিং ও কাগজের তারিখ। অনুমান বাদ থাকে।")}</p></div>}
     <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]"><div className="bg-paper p-3 sm:p-5"><div className="mb-3 flex items-center justify-between"><Button kind="plain" disabled={m <= 0} onClick={() => { setM(m - 1); setDay(null); }}>{t("Earlier", "আগের")}</Button><h2 aria-live="polite">{first.toLocaleDateString(loc, { month: "long", year: "numeric", timeZone: "UTC" })}</h2><Button kind="plain" disabled={m >= 8} onClick={() => { setM(m + 1); setDay(null); }}>{t("Later", "পরের")}</Button></div>
       <div className="grid grid-cols-7 gap-1 text-center">{[...Array(7)].map((_, i) => <span key={i} className="text-[0.95rem] text-mute">{new Date(Date.UTC(2024, 0, 1 + i)).toLocaleDateString(loc, { weekday: "short", timeZone: "UTC" })}</span>)}{[...Array((first.getUTCDay() + 6) % 7)].map((_, i) => <span key={"e" + i} />)}
         {[...Array(len)].map((_, i) => { const d = key(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), i + 1)), es = inMonth.filter((e) => key(e.at) === d); return <button key={d} type="button" disabled={!es.length} aria-pressed={day === d} aria-label={`${i + 1}, ${es.length} ${t("events", "ঘটনা")}`} onClick={() => setDay(day === d ? null : d)} className={`flex min-h-12 flex-col items-center rounded-sm pt-1.5 ${es.length ? "cursor-pointer bg-day font-bold hover:bg-line" : ""} ${day === d ? "ring-2 ring-terminal" : ""} ${d === key(now) ? "underline decoration-sign decoration-4 underline-offset-4" : ""}`}>{(i + 1).toLocaleString(loc)}<span className="mt-1 flex gap-0.5">{es.slice(0, 3).map((e, j) => <span key={j} className={`size-2 rounded-full ${col[e.kind]}`} />)}</span></button>; })}</div>
