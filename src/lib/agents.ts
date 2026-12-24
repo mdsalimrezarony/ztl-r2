@@ -16,7 +16,7 @@ const WORDS: Record<Domain, string[]> = {
   benefits: ["benefit", "food", "medicaid", "snap", "health insurance", "groceries", "খাবার", "সুবিধা", "স্বাস্থ্য বীমা", "ভাতা"],
   community: ["mentor", "friend", "lonely", "alone", "community", "meet people", "মেন্টর", "বন্ধু", "একা"],
 };
-const URGENT = ["hit me", "hurt me", "violen", "afraid of my", "locked", "took my passport", "keeps my passport", "detained", "arrested", "not allowed to leave", "threat", "মারধর", "আটক", "হুমকি", "পাসপোর্ট নিয়ে নিয়েছে", "পাসপোর্ট আটকে"];
+const URGENT = ["hit me", "hits me", "hitting me", "beats me", "beat me", "hurt me", "hurts me", "locks the door", "locks me", "give me my passport", "give back my passport", " মারে", "আটকে রাখ", "violen", "afraid of my", "locked", "took my passport", "keeps my passport", "detained", "arrested", "not allowed to leave", "threat", "মারধর", "আটক", "হুমকি", "পাসপোর্ট নিয়ে নিয়েছে", "পাসপোর্ট আটকে"];
 const has = (t: string, w: string) => (/[a-z]/.test(w) ? new RegExp(`(^|[^a-z])${w.trim()}${w.endsWith(" ") ? "([^a-z]|$)" : ""}`).test(t) : t.includes(w));
 const bnDigits = (t: string) => t.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
 
