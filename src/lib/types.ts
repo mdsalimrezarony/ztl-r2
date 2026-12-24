@@ -24,6 +24,8 @@ export type Missing = "area" | "budget" | "when";
 export interface Intake {
   text: string; domain: Domain | null; others: Domain[]; hits: number; stepKey?: string; budget: number | null; withinDays: number | null;
   evening: boolean; online: boolean; lang: Lang | null; missing: Missing[]; masked: number; urgent: boolean;
+  /** Set when the order was changed because another need has to come first. */
+  insteadOf?: Domain;
 }
 export interface TraceLine { agent: "front" | "records" | "route" | "safeguard"; note: Txt; ids: string[] }
 export interface Recommendation { id: string; intake: Intake; ranked: Ranked[]; flags: Flag[]; trace: TraceLine[]; cites: string[]; confidence: number; at: string }

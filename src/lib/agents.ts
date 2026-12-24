@@ -31,7 +31,7 @@ export function maskIds(text: string): { text: string; count: number } {
 export function frontDesk(raw: string, forced?: Domain): Intake {
   const m = maskIds(raw.trim().slice(0, MAX_TEXT));
   const t = " " + bnDigits(m.text.toLowerCase()) + " ";
-  const scored = (Object.keys(WORDS) as Domain[]).map((d) => ({ d, n: WORDS[d].filter((w) => has(t, w)).length })).filter((s) => s.n > 0).sort((a, b) => b.n - a.n);
+  const scored = (Object.keys(WORDS) as Domain[]).map((d) => ({ d, n: WORDS[d].filter((w) => has(d === "work" ? t.replace(/work permit/g, " ").replace(/ওয়ার্ক পারমিট/g, " ") : t, w)).length })).filter((s) => s.n > 0).sort((a, b) => b.n - a.n);
   const domain = forced ?? scored[0]?.d ?? null;
   const free = /\bfree\b|no money|can.?t pay|cannot pay|ফ্রি|বিনামূল্যে|টাকা নেই/.test(t);
   const money = t.match(/(?:\$|usd|ডলার)\s?(\d{1,5})|(\d{1,5})\s?(?:\$|dollars?|usd|ডলার)/);
@@ -127,6 +127,12 @@ export function safeguard(i: Intake, ranked: Ranked[], c: Case | undefined, open
 export function orchestrate(a: { text: string; domain?: Domain; stepKey?: string; userLang: Lang; prefs?: Prefs; c?: Case; open: HelpRequest[]; at: string; id: string; tweak?: Partial<Pick<Intake, "budget" | "withinDays" | "evening" | "online" | "lang">> }): Recommendation {
   const intake: Intake = { ...frontDesk(a.text, a.domain), ...a.tweak };
   if (a.tweak) intake.missing = intake.missing.filter((m) => (m === "budget" ? intake.budget === null : m === "when" ? intake.withinDays === null : true));
+  // Two needs in one message: if the first one waits for the second, start with the second.
+  if (!a.domain && a.c && intake.domain && intake.others.length) {
+    const first = guessStep(intake.domain, a.c, a.text), steps = a.c.steps;
+    const before = intake.others.find((d) => { const k = guessStep(d, a.c, a.text); return !!k && !!first && unlocks(k, steps).some((q) => q.key === first); });
+    if (before) { intake.insteadOf = intake.domain; intake.others = [intake.domain, ...intake.others.filter((d) => d !== before)]; intake.domain = before; }
+  }
   intake.stepKey = a.stepKey ?? guessStep(intake.domain, a.c, a.text);
   const found = recordsRoom(intake.domain);
   const ranked = intake.urgent ? [] : routePlanner(intake, found.services, a.userLang, a.prefs);
@@ -139,7 +145,7 @@ export function orchestrate(a: { text: string; domain?: Domain; stepKey?: string
   const trace: TraceLine[] = [
     { agent: "front", ids: [], note: intake.domain ? x(`Understood: ${DOMAINS[intake.domain].en}. ${intake.missing.length ? "Not told: " + intake.missing.map((m) => (m === "budget" ? "what you can pay" : m === "when" ? "how soon" : "the area")).join(", ") : "Nothing missing"}.`, `বোঝা গেছে: ${DOMAINS[intake.domain].bn}। ${intake.missing.length ? "জানা যায়নি: " + intake.missing.map((m) => (m === "budget" ? "কত দিতে পারবেন" : m === "when" ? "কত দ্রুত" : "বিষয়")).join(", ") : "সব তথ্য আছে"}।`) : x("Could not tell which area this is about.", "কোন বিষয়ে তা বোঝা যায়নি।") },
     { agent: "records", ids: [...found.services.map((s) => s.id), ...ruleIds], note: x(`Found ${found.services.length} services and ${found.rules.length} rules.`, `${found.services.length}টি সেবা ও ${found.rules.length}টি নিয়ম পাওয়া গেছে।`) },
-    { agent: "route", ids: ranked.slice(0, 1).map((r) => r.optionId), note: ranked.length ? x(`Best match scores ${ranked[0].score} of 100.${n ? ` This step unlocks ${n} more.` : ""}`, `সেরা মিলের স্কোর ১০০-তে ${ranked[0].score}।${n ? ` এই ধাপ আরও ${n}টি খুলে দেয়।` : ""}`) : x("Nothing ranked.", "কিছু সাজানো হয়নি।") },
+    { agent: "route", ids: ranked.slice(0, 1).map((r) => r.optionId), note: ranked.length ? x(`${intake.insteadOf ? `Put ${DOMAINS[intake.domain!].en} before ${DOMAINS[intake.insteadOf].en}, because it has to come first. ` : ""}Best match scores ${ranked[0].score} of 100.${n ? ` This step unlocks ${n} more.` : ""}`, `${intake.insteadOf ? `${DOMAINS[intake.insteadOf].bn} এর আগে ${DOMAINS[intake.domain!].bn} রাখা হলো, কারণ সেটি আগে দরকার। ` : ""}সেরা মিলের স্কোর ১০০-তে ${ranked[0].score}।${n ? ` এই ধাপ আরও ${n}টি খুলে দেয়।` : ""}`) : x("Nothing ranked.", "কিছু সাজানো হয়নি।") },
     { agent: "safeguard", ids: flags.flatMap((f) => (f.ruleId ? [f.ruleId] : [])), note: flags.some((f) => f.level === "block") ? x("Stopped. A person must look first.", "থামানো হয়েছে। আগে একজন মানুষ দেখবেন।") : x(flags.length ? `${flags.length} thing(s) to know.` : "No problems found.", flags.length ? `${flags.length}টি বিষয় জানার আছে।` : "কোনো সমস্যা নেই।") },
   ];
   return { id: a.id, intake, ranked, flags, trace, cites: [...ranked.slice(0, 3).map((r) => r.optionId), ...ruleIds], confidence, at: a.at };

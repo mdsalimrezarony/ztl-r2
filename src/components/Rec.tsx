@@ -39,7 +39,7 @@ export function Trace({ rec, shown = 4, dark = false }: { rec: Recommendation; s
 export function OptionPick({ r, on, best, pick, name }: { r: Ranked; on: boolean; best?: boolean; pick: () => void; name: string }) {
   const { t } = useApp(); const k = kb(r.optionId); const [id] = useState(() => `${name}-${r.optionId}`); if (!k) return null;
   return (<div className={`border-2 bg-paper ${on ? "border-terminal" : "border-line"} rounded-md`}>
-    {best && <p className="sign flex items-center gap-2 bg-sign px-4 py-1.5 font-bold"><Icon n="arrow" />{t("Best match for you", "আপনার জন্য সেরা মিল")}</p>}
+    {best && <p className="sign flex items-center gap-2 bg-sign px-4 py-1.5 font-bold"><Icon n="arrow" />{t("Best match", "সেরা মিল")}</p>}
     <div className="px-4 py-3"><label htmlFor={id} className="flex min-h-11 cursor-pointer gap-3"><input id={id} type="radio" name={name} checked={on} onChange={pick} className="mt-1 size-5 shrink-0 accent-[#0e3440]" /><span><span className={`sign block font-bold ${best ? "text-xl" : "text-lg"}`}>{t(k.title)}</span><span className="block text-mute">{k.org}</span></span></label>
       <div className="mt-1 pl-8"><Facts id={k.id} />{(best || on) && <p className="mt-1.5">{t(k.summary)}</p>}{r.prefNote && <p className="mt-1 text-[0.98rem] font-medium text-go">{t(r.prefNote)}</p>}<Why r={r} /></div></div>
   </div>);
